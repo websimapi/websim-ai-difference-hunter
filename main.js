@@ -28,7 +28,7 @@ generateBtn.addEventListener('click', async () => {
     
     // UI Loading State
     loadingOverlay.classList.remove('hidden');
-    loadingText.textContent = `Starting generation engine...`;
+    loadingText.textContent = `Calibrating reality engine...`;
     
     try {
         const images = await generateGameImages(category, currentDifficulty, (status) => {

@@ -31,19 +31,19 @@ export async function generateGameImages(category, difficulty, onStatusUpdate) {
 
     const analysisPrompt = `
     Analyze this image for a "Find the Differences" game.
-    Identify ONE distinct, prominent object in this scene that can be easily modified without affecting the rest of the image.
+    Identify ONE distinct object that can be modified with MINIMAL structural impact.
     
-    I want to perform ONE single change:
-    - Change Color (e.g., "red car" -> "blue car")
-    - OR Remove Object (e.g., "remove the hat")
-    - OR Replace Object (e.g., "cat" -> "dog")
+    I want to perform ONE single subtle change.
+    PRIORITIZE Color Changes or Simple Removals.
     
-    Keep the change simple.
+    Examples:
+    - "red car" -> "blue car"
+    - "wearing a hat" -> "no hat"
     
     Respond strictly with JSON:
     {
         "change_description": "Short description of the change",
-        "modified_prompt_suffix": "A short phrase to append to the prompt to enforce this change (e.g., 'blue car', 'empty table', 'dog instead of cat')"
+        "modified_prompt_part": "A short phrase describing the NEW state of the object (e.g., 'blue car', 'missing hat')"
     }
     `;
 
@@ -65,8 +65,8 @@ export async function generateGameImages(category, difficulty, onStatusUpdate) {
         });
         
         const result = JSON.parse(completion.content);
-        // We append the modification to the original base prompt to maintain maximum consistency
-        modifiedPrompt = `${basePrompt}, ${result.modified_prompt_suffix}`;
+        // Put the change AT THE START to ensure the model pays attention to it even with low strength
+        modifiedPrompt = `${result.modified_prompt_part}, ${basePrompt}. Maintain exact details of original image.`;
         changes = [result.change_description];
         console.log("AI Planned Change:", changes);
     } catch (e) {
@@ -77,9 +77,9 @@ export async function generateGameImages(category, difficulty, onStatusUpdate) {
     if (onStatusUpdate) onStatusUpdate("Applying magic change...");
     
     // We use the SAME seed to align the global structure.
-    // We use img2img with moderate strength to ensure the specific change happens, 
-    // relying on the identical prompt prefix + seed to keep the rest similar.
-    const strength = 0.3; 
+    // We lower strength to 0.2 (from 0.3) to keep the background identical.
+    // By placing the change at the start of the prompt, we ensure it still happens.
+    const strength = 0.2; 
 
     const alteredImageResult = await websim.imageGen({
         prompt: modifiedPrompt,
