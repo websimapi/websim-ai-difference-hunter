@@ -57,7 +57,14 @@ export class GameController {
         this.els.imgLeft.src = images.original;
         this.els.imgRight.src = images.altered;
         
-        this.els.instruction.textContent = "Host Mode: Tap the 7 differences to mark them.";
+        this.els.instruction.textContent = "Host Mode: Tap the differences to mark them.";
+        
+        // Optional: Log hints for the host
+        if (images.changes && images.changes.length > 0) {
+            console.log("AI Hint - Changes made:", images.changes);
+            this.els.instruction.textContent = "Host Mode: Tap differences (Check console for AI hints!)";
+        }
+
         this.els.phaseLabel.textContent = "Creation";
         
         this.updateCounter();

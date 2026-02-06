@@ -28,20 +28,22 @@ generateBtn.addEventListener('click', async () => {
     
     // UI Loading State
     loadingOverlay.classList.remove('hidden');
-    loadingText.textContent = `Dreaming up a ${currentDifficulty} ${category} scene and spotting differences...`;
+    loadingText.textContent = `Starting generation engine...`;
     
     try {
-        const images = await generateGameImages(category, currentDifficulty);
+        const images = await generateGameImages(category, currentDifficulty, (status) => {
+            loadingText.textContent = status;
+        });
         
         loadingOverlay.classList.add('hidden');
         game.initSetup(images);
         
     } catch (error) {
         console.error(error);
-        loadingText.textContent = "Something went wrong. Trying again might work!";
+        loadingText.textContent = "Something went wrong. The magic fizzled. Try again!";
         setTimeout(() => {
             loadingOverlay.classList.add('hidden');
-        }, 2000);
+        }, 3000);
     }
 });
 
