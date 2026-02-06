@@ -3,14 +3,13 @@ import { urlToDataUrl } from './utils.js';
 export async function generateGameImages(category, difficulty) {
     // 1. Define Prompts based on difficulty
     let basePrompt = "";
-    let diffPrompt = "";
+    // We use the same prompt for the second pass to ensure style consistency, 
+    // relying on img2img strength (denoising) to introduce variations.
     
     if (difficulty === 'easy') {
         basePrompt = `A colorful, cartoon-style illustration of ${category}. Clean lines, distinct shapes, bright lighting, game asset style.`;
-        diffPrompt = `Modify this image with 7 obvious changes. Change colors of large objects, remove distinct items, or add new simple objects. Keep the exact same composition and perspective.`;
     } else {
         basePrompt = `A highly detailed, photorealistic or intricate digital art scene of ${category}. Complex textures, clutter, 'I spy' book style.`;
-        diffPrompt = `Modify this image with 7 very subtle changes. Remove small details, slightly shift hues of textures, blend small items into background. Keep the exact same composition and perspective.`;
     }
 
     // 2. Generate Base Image
@@ -30,14 +29,19 @@ export async function generateGameImages(category, difficulty) {
 
     // 4. Generate Altered Image
     console.log("Generating Altered Image...");
+    
+    // Lower strength = closer to original. 
+    // 0.2 - 0.35 allows for small object hallucinations/changes without breaking composition.
+    // Easy: slightly higher variance for more obvious changes.
+    // Hard: lower variance for subtle texture shifts.
+    const variationStrength = difficulty === 'easy' ? 0.35 : 0.2; 
+
     const alteredImageResult = await websim.imageGen({
-        prompt: diffPrompt,
+        prompt: basePrompt, // Reuse base prompt to maintain style/content
         image_inputs: [
             { url: base64Image }
         ],
-        strength: 0.75 // High enough to change things, low enough to keep structure
-        // Note: WebSim's implementation of img2img strength might vary, 
-        // but generally we want the model to adhere to the source image structure strongly.
+        strength: variationStrength
     });
 
     if (!alteredImageResult || !alteredImageResult.url) {

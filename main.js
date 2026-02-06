@@ -28,7 +28,7 @@ generateBtn.addEventListener('click', async () => {
     
     // UI Loading State
     loadingOverlay.classList.remove('hidden');
-    loadingText.textContent = `Dreaming up a ${currentDifficulty} ${category} scene...`;
+    loadingText.textContent = `Dreaming up a ${currentDifficulty} ${category} scene and spotting differences...`;
     
     try {
         const images = await generateGameImages(category, currentDifficulty);
