@@ -30,23 +30,20 @@ export async function generateGameImages(category, difficulty, onStatusUpdate) {
     if (!base64Image) throw new Error("Failed to process base image");
 
     const analysisPrompt = `
-    Analyze this image. 
-    I need to create a "Find the Differences" level from it.
+    Analyze this image for a "Find the Differences" game.
+    Identify ONE distinct, prominent object in this scene that can be easily modified without affecting the rest of the image.
     
-    Identify 6-8 distinct objects or details in this scene.
-    Then, write a NEW full image prompt that describes this scene EXACTLY as it is, BUT with specific changes to those identified objects.
+    I want to perform ONE single change:
+    - Change Color (e.g., "red car" -> "blue car")
+    - OR Remove Object (e.g., "remove the hat")
+    - OR Replace Object (e.g., "cat" -> "dog")
     
-    The changes should be a mix of:
-    - REMOVE an object (e.g. "without the red trash can")
-    - CHANGE COLOR (e.g. "the blue car is now red")
-    - REPLACE (e.g. "a dog instead of a cat")
-    
-    The new prompt must be very descriptive to keep the rest of the image identical.
+    Keep the change simple.
     
     Respond strictly with JSON:
     {
-        "modified_prompt": "The full descriptive prompt with changes",
-        "changes_list": ["String list of what changed"]
+        "change_description": "Short description of the change",
+        "modified_prompt_suffix": "A short phrase to append to the prompt to enforce this change (e.g., 'blue car', 'empty table', 'dog instead of cat')"
     }
     `;
 
@@ -68,22 +65,24 @@ export async function generateGameImages(category, difficulty, onStatusUpdate) {
         });
         
         const result = JSON.parse(completion.content);
-        modifiedPrompt = result.modified_prompt + `, ${stylePrompt}`; // Append style back to be safe
-        changes = result.changes_list;
-        console.log("AI Planned Changes:", changes);
+        // We append the modification to the original base prompt to maintain maximum consistency
+        modifiedPrompt = `${basePrompt}, ${result.modified_prompt_suffix}`;
+        changes = [result.change_description];
+        console.log("AI Planned Change:", changes);
     } catch (e) {
         console.error("Vision analysis failed, falling back to simple variation", e);
     }
 
     // 4. Generate Altered Image
-    if (onStatusUpdate) onStatusUpdate("Applying magic changes...");
+    if (onStatusUpdate) onStatusUpdate("Applying magic change...");
     
-    // We use the SAME seed to align the global structure (noise).
-    // We use img2img (strength ~0.25) to enforce the prompt changes while keeping pixels similar.
-    const strength = 0.25; 
+    // We use the SAME seed to align the global structure.
+    // We use img2img with moderate strength to ensure the specific change happens, 
+    // relying on the identical prompt prefix + seed to keep the rest similar.
+    const strength = 0.3; 
 
     const alteredImageResult = await websim.imageGen({
-        prompt: modifiedPrompt, 
+        prompt: modifiedPrompt,
         image_inputs: [
             { url: base64Image }
         ],

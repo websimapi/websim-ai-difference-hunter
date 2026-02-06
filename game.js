@@ -85,8 +85,6 @@ export class GameController {
     }
 
     addDifference(x, y) {
-        if (this.differences.length >= 7) return;
-
         this.differences.push({ x, y });
         
         // Visually mark both sides
@@ -96,8 +94,9 @@ export class GameController {
         playSound('correct');
         this.updateCounter();
 
-        if (this.differences.length === 7) {
-            this.els.instruction.textContent = "Setup Complete! Start the game.";
+        // Enable start button if at least one difference is set
+        if (this.differences.length > 0) {
+            this.els.instruction.textContent = "Mark all differences, then Start Game.";
             this.els.confirmBtn.classList.remove('hidden');
         }
     }
@@ -105,7 +104,7 @@ export class GameController {
     startGame() {
         this.state = 'playing';
         this.els.phaseLabel.textContent = "Playing";
-        this.els.instruction.textContent = "Find the 7 differences!";
+        this.els.instruction.textContent = `Find the ${this.differences.length} differences!`;
         
         // Hide setup markers
         this.els.layerLeft.innerHTML = '';
@@ -170,14 +169,14 @@ export class GameController {
 
     updateCounter() {
         if (this.state === 'setup') {
-            this.els.counter.textContent = `${this.differences.length} / 7 Set`;
+            this.els.counter.textContent = `${this.differences.length} Set`;
         } else {
-            this.els.counter.textContent = `${this.found.length} / 7 Found`;
+            this.els.counter.textContent = `${this.found.length} / ${this.differences.length} Found`;
         }
     }
 
     checkWin() {
-        if (this.found.length === 7) {
+        if (this.found.length > 0 && this.found.length === this.differences.length) {
             this.state = 'won';
             this.els.instruction.textContent = "YOU WON!";
             this.els.giveUpBtn.classList.add('hidden');
