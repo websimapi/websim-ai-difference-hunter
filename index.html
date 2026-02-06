@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Difference Hunter</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "canvas-confetti": "https://esm.sh/canvas-confetti@1.6.0"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="app">
+        <!-- HEADER -->
+        <header>
+            <h1>Diff<span class="highlight">Gen</span></h1>
+            <div id="phase-indicator">Mode: <span id="current-phase">Setup</span></div>
+        </header>
+
+        <!-- SETUP FORM -->
+        <section id="setup-panel" class="panel">
+            <div class="input-group">
+                <label>Theme / Category</label>
+                <input type="text" id="prompt-input" placeholder="e.g. Cyberpunk Street, Haunted House, Coral Reef" value="Cyberpunk Street">
+            </div>
+            
+            <div class="input-group">
+                <label>Difficulty</label>
+                <div class="toggle-group">
+                    <button class="diff-btn active" data-diff="easy">Easy</button>
+                    <button class="diff-btn" data-diff="hard">Hard</button>
+                </div>
+            </div>
+
+            <button id="generate-btn" class="primary-btn">
+                <span class="icon">✨</span> Generate Level
+            </button>
+        </section>
+
+        <!-- LOADING OVERLAY -->
+        <div id="loading-overlay" class="hidden">
+            <div class="loader"></div>
+            <p id="loading-text">Dreaming up a scene...</p>
+        </div>
+
+        <!-- GAME AREA -->
+        <section id="game-area" class="hidden">
+            <div class="instructions-bar">
+                <p id="instruction-text">Tap the differences to mark them.</p>
+                <div id="counter">0 / 7</div>
+            </div>
+
+            <div class="canvases-container">
+                <div class="image-wrapper" id="wrapper-left">
+                    <div class="label">Original</div>
+                    <img id="img-left" src="" alt="Original Scene">
+                    <div class="marker-layer" id="layer-left"></div>
+                </div>
+                <div class="image-wrapper" id="wrapper-right">
+                    <div class="label">Altered</div>
+                    <img id="img-right" src="" alt="Altered Scene">
+                    <div class="marker-layer" id="layer-right"></div>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <button id="confirm-setup-btn" class="action-btn hidden">Start Game</button>
+                <button id="give-up-btn" class="secondary-btn hidden">Give Up</button>
+                <button id="reset-btn" class="secondary-btn">New Level</button>
+            </div>
+        </section>
+    </div>
+
+    <script type="module" src="main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
